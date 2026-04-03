@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Test Case Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+        .navbar {
+            background: #2d3436;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            padding: 50px 0;
+            margin-bottom: -50px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .btn-ai {
+            background: #6c5ce7;
+            color: white;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: 0.3s;
+            border: none;
+        }
+        .btn-ai:hover {
+            background: #5849c4;
+            transform: translateY(-2px);
+            color: white;
+        }
+        .btn-selenium {
+            background: #00b894;
+            color: white;
+            border-radius: 50px;
+            border: none;
+            padding: 10px 25px;
+        }
+        .test-case-item {
+            background: #fff;
+            border-left: 6px solid #6c5ce7;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: 0.2s;
+        }
+        .test-case-item:hover {
+            background: #f8f9fa;
+        }
+        .badge-ai {
+            background: #e1e0ff;
+            color: #6c5ce7;
+            font-weight: bold;
+        }
+        .status-pass { color: #00b894; font-weight: bold; }
+        .status-fail { color: #d63031; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="#"><i class="fas fa-robot me-2"></i>AI TestGen v1.0</a>
+    </div>
+</nav>
+
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-5 fw-bold">Expert System Test Generator</h1>
+        <p class="lead">Auto-generate and Execute test cases using Rule-Based AI</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            
+            <div class="glass-card">
+                <form action="/generate" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold"><i class="fas fa-pen-nib me-2"></i>Enter Requirements</label>
+                        <textarea name="requirements" class="form-control form-control-lg" rows="4" 
+                        placeholder="Describe your feature (e.g., 'I want a login page with email and password fields')">{{ original_text }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-ai w-100 shadow">
+                        <i class="fas fa-magic me-2"></i>Generate AI Test Cases
+                    </button>
+                </form>
+            </div>
+
+            {% if test_cases %}
+            <div class="glass-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="mb-0"><i class="fas fa-clipboard-list me-2 text-primary"></i>Generated Cases</h4>
+                    <span class="badge badge-ai p-2">{{ test_cases|length }} Cases Created</span>
+                </div>
+                
+                <div class="list-group list-group-flush">
+                    {% for case in test_cases %}
+                    <div class="list-group-item test-case-item shadow-sm border-0 mb-2">
+                        <i class="fas fa-chevron-right me-2 text-muted"></i> {{ case }}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <form action="/execute_test" method="POST" class="mt-4">
+                    <input type="hidden" name="feature_text" value="{{ original_text }}">
+                    <button type="submit" class="btn btn-selenium w-100 shadow-sm fw-bold">
+                        <i class="fas fa-play-circle me-2"></i>Run Selenium AI Execution
+                    </button>
+                </form>
+
+                <a href="/sample_form?feature={{ original_text|urlencode }}" target="_blank" class="btn btn-outline-secondary w-100 mt-2 fw-bold">
+                    <i class="fas fa-external-link-alt me-2"></i>Open Generated Sample Webpage
+                </a>
+            </div>
+            {% endif %}
+
+            {% if auto_results %}
+            <div class="glass-card border-success border-top border-4">
+                <h4 class="text-success mb-4"><i class="fas fa-vial me-2"></i>Automation Live Report</h4>
+                <ul class="list-group list-group-flush">
+                    {% for report in auto_results %}
+                    <li class="list-group-item bg-transparent">
+                        {% if '✅' in report %}
+                            <span class="status-pass"><i class="fas fa-check-circle"></i> {{ report }}</span>
+                        {% else %}
+                            <span class="status-fail"><i class="fas fa-times-circle"></i> {{ report }}</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+<footer class="text-center py-4 text-muted">
+    <small>AI-Based Test Case Generator &copy; 2026 | Built with Flask & Selenium</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
